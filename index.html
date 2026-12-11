@@ -112,7 +112,6 @@ dd{margin:0}
 <li><a class="primary" href="https://www.linkedin.com/in/ishan-diwani-48259720b">linkedin.com/in/ishan-diwani</a></li>
 <li><a href="https://github.com/ishandiwani420">github.com/ishandiwani420</a></li>
 </ul>
-<p class="note" data-i18n="note"><span>Note</span>Lucy (01) is our team hackathon build, made with Claude Code. This page was made with Claude Code too.</p>
 </header>
 <main>
 <section id="lucy" class="lucy">
@@ -188,10 +187,19 @@ dd{margin:0}
 <figcaption class="cap" data-i18n="ldc">Processes on the Pi, linked by JSON over Unix sockets. Orange: my part, the servo process and the servos.</figcaption>
 </figure>
 <dl><div><dt data-i18n="lh1t">Vision</dt><dd data-i18n="lh1d">YOLOv8n on the camera’s chip finds people and phones, 12.7× a second.</dd></div><div><dt data-i18n="lh2t">Eyes</dt><dd data-i18n="lh2d">One daemon draws both TFTs at 20 FPS.</dd></div><div><dt data-i18n="lh3t">Following</dt><dd data-i18n="lh3d">Alpha–beta filter on camera bearings; delay measured live (0.21 s).</dd></div><div><dt data-i18n="lh4t">Voice</dt><dd data-i18n="lh4d">Phone → speech-to-text → Qwen2.5-1.5B on the Pi → ElevenLabs. About 5 s to reply.</dd></div><div><dt data-i18n="lh5t">Built</dt><dd data-i18n="lh5d">20 printed parts, a 21-page manual, about 7,000 lines of code.</dd></div></dl>
-<p class="lbl" data-i18n="lmm">Servo gestures (my part)</p><dl><div><dt data-i18n="lg1t">Hardware</dt><dd data-i18n="lg1d">3 × STS3215 on one bus: neck ±45°, two mirrored wings 5–26°.</dd></div><div><dt data-i18n="lg2t">Angry</dt><dd data-i18n="lg2d">One big, fast flap.</dd></div><div><dt data-i18n="lg3t">Happy</dt><dd data-i18n="lg3d">Three full flaps, then still.</dd></div><div><dt data-i18n="lg4t">Focused</dt><dd data-i18n="lg4d">Small flaps; the neck follows you.</dd></div><div><dt data-i18n="lg5t">Idle</dt><dd data-i18n="lg5d">Slow look-around.</dd></div></dl>
-<p class="lbl" data-i18n="ltm">Team</p><p class="t">Tamanna Choudhry · Mayas Jain · Ishan Diwani · Krish Mehta</p><p class="t" data-i18n="lt4">My part: servos. Wiring, IDs, the servo spec and the first Servos.py with all mood gestures.</p>
+<p class="lbl" data-i18n="lmm">Servos.py – servo and neck motion (my part)</p>
+<p class="t" data-i18n="smi">I coded Servos.py: the process that turns Lucy’s mood and the camera’s target into wing and neck motion. Python, threaded, about 330 lines.</p>
+<p class="lbl" data-i18n="sbl">Servo bus</p><dl><div><dt data-i18n="sb1t">Bus</dt><dd data-i18n="sb1d">3 × Feetech STS3215 on one half-duplex TTL bus. Waveshare adapter, 1 Mbaud, 7.4 V.</dd></div><div><dt data-i18n="sb2t">IDs</dt><dd data-i18n="sb2d">2 left wing · 3 neck (C044, 1:191) · 4 right wing, mirrored.</dd></div><div><dt data-i18n="sb3t">Driver</dt><dd data-i18n="sb3d">The PyPI SDK has no STS class, so I write the registers directly: torque (40), acc/pos/time/speed block (41).</dd></div><div><dt data-i18n="sb4t">Sync write</dt><dd data-i18n="sb4d">One GroupSyncWrite packet per move: both wings start in the same frame.</dd></div><div><dt data-i18n="sb5t">Units</dt><dd data-i18n="sb5d">4096 steps/rev, 0° = 2048, 11.4 steps/°. All targets clamped to joint limits.</dd></div></dl>
+<p class="lbl" data-i18n="sal">Structure</p><dl><div><dt data-i18n="sa1t">Mood player</dt><dd data-i18n="sa1d">A thread plays each mood’s entry gesture, then loops its steady motion.</dd></div><div><dt data-i18n="sa2t">Interrupts</dt><dd data-i18n="sa2d">A version counter bumps on every new mood; waits poll every 20 ms and abort mid-gesture.</dd></div><div><dt data-i18n="sa3t">Timing</dt><dd data-i18n="sa3d">Each move’s duration comes from the servo’s trapezoidal speed profile, so the next one starts on time.</dd></div><div><dt data-i18n="sa4t">Inputs</dt><dd data-i18n="sa4d">robot/mood and robot/target over MQTT. --test for keyboard, --demo plays every mood.</dd></div><div><dt data-i18n="sa5t">Safe exit</dt><dd data-i18n="sa5d">Wings to 5°, neck to centre, torque off.</dd></div></dl>
+<pre class="lucy-math" aria-label="Move duration formulas">d = distance (steps)   v = speed (steps/s)   a = acc register × 100 (steps/s²)
+t = d/v + 0.08 s                 <span>a = 0</span>
+t = v/a + d/v + 0.08 s           <span>d > v²/a: reaches top speed</span>
+t = 2√(d/a) + 0.08 s             <span>short move: never reaches it</span></pre>
+<p class="lbl" data-i18n="snl">Neck</p><dl><div><dt data-i18n="sn1t">Range</dt><dd data-i18n="sn1d">±45° from centre.</dd></div><div><dt data-i18n="sn2t">Following</dt><dd data-i18n="sn2d">Target x ∈ [−1, 1] → bearing x · 34.5° (half the OAK-D FOV). 15 % of it per tick at 20 Hz, max 2°, dead zone |x| < 0.08.</dd></div><div><dt data-i18n="sn3t">Focused</dt><dd data-i18n="sn3d">Neck held within ±20° while it follows.</dd></div><div><dt data-i18n="sn4t">Idle</dt><dd data-i18n="sn4d">Random look-around within ±30°, every 2.5–4.5 s, slow and soft.</dd></div></dl>
+<p class="lbl" data-i18n="swl">Wings (5–26°)</p><dl><div><dt data-i18n="sw1t">Angry</dt><dd data-i18n="sw1d">Two twitches, one big flap on low acceleration so the speed visibly builds, a shudder at the top, then a full-acceleration slam down.</dd></div><div><dt data-i18n="sw2t">Happy</dt><dd data-i18n="sw2d">Three full 5–26° flaps at 2,900 steps/s, then still.</dd></div><div><dt data-i18n="sw3t">Focused</dt><dd data-i18n="sw3d">Six small, slow flaps to 12°, then rest.</dd></div></dl>
+<p class="lbl" data-i18n="ltm">Team</p><p class="t">Tamanna Choudhry · Mayas Jain · Ishan Diwani · Krish Mehta</p><p class="t" data-i18n="lt4">My part: Servos.py, all servo and neck motion. Also the wiring, servo IDs and the servo spec.</p>
 <p class="lbl" data-i18n="lwk">How I worked</p>
-<p class="t" data-i18n="lwt">With Claude Code. I set up and tested the servos on the bench and described each gesture; Claude wrote the code.</p>
+<p class="t" data-i18n="lwt">I coded Servos.py and tuned every gesture on the bench with the real servos, with Claude Code as my coding assistant.</p>
 </section>
 </main>
 <script>
@@ -200,7 +208,6 @@ var DE={
 title:"Ishan Diwani – Projekte",
 eyebrow:"B.Sc. Mechatronik und Informationstechnik · KIT · Karlsruhe",
 doc:"Projekte",
-note:"<span>Hinweis</span>Lucy (01) ist unser Hackathon-Teamprojekt, gebaut mit Claude Code. Auch diese Seite entstand mit Claude Code.",
 how:"So funktioniert es",
 lh:"Lucy – eine Roboter-Eule, die dich beobachtet",
 lm:"KA:IGNITE-Hackathon, KIT · Dez. 2026 · Viererteam · Raspberry Pi 5 · Python · Fusion",
@@ -225,16 +232,30 @@ lh2t:"Augen",lh2d:"Ein Daemon zeichnet beide TFTs mit 20 FPS.",
 lh3t:"Verfolgen",lh3d:"Alpha-Beta-Filter auf den Kamerapeilungen; Verzögerung live gemessen (0,21 s).",
 lh4t:"Stimme",lh4d:"Handy → Spracherkennung → Qwen2.5-1.5B auf dem Pi → ElevenLabs. Etwa 5 s bis zur Antwort.",
 lh5t:"Gebaut",lh5d:"20 Druckteile, 21-seitige Anleitung, rund 7.000 Zeilen Code.",
-lmm:"Servo-Gesten (mein Teil)",
-lg1t:"Hardware",lg1d:"3 × STS3215 an einem Bus: Hals ±45°, zwei gespiegelte Flügel 5–26°.",
-lg2t:"Wütend",lg2d:"Ein großer, schneller Flügelschlag.",
-lg3t:"Fröhlich",lg3d:"Drei volle Flügelschläge, dann still.",
-lg4t:"Fokussiert",lg4d:"Kleine Flügelschläge; der Hals folgt dir.",
-lg5t:"Leerlauf",lg5d:"Langsames Umschauen.",
+lmm:"Servos.py – Servo- und Halsbewegung (mein Teil)",
+smi:"Ich habe Servos.py programmiert: den Prozess, der Lucys Stimmung und das Kameraziel in Flügel- und Halsbewegung umsetzt. Python, mit Threads, rund 330 Zeilen.",
+sbl:"Servo-Bus",sal:"Aufbau",snl:"Hals",swl:"Flügel (5–26°)",
+sb1t:"Bus",sb1d:"3 × Feetech STS3215 an einem Halbduplex-TTL-Bus. Waveshare-Adapter, 1 MBaud, 7,4 V.",
+sb2t:"IDs",sb2d:"2 linker Flügel · 3 Hals (C044, 1:191) · 4 rechter Flügel, gespiegelt.",
+sb3t:"Treiber",sb3d:"Das PyPI-SDK hat keine STS-Klasse, also schreibe ich die Register direkt: Torque (40), Block aus Beschl./Pos./Zeit/Geschw. (41).",
+sb4t:"Sync-Write",sb4d:"Ein GroupSyncWrite-Paket pro Bewegung: Beide Flügel starten im selben Frame.",
+sb5t:"Einheiten",sb5d:"4096 Schritte/Umdrehung, 0° = 2048, 11,4 Schritte/°. Alle Ziele auf die Gelenkgrenzen begrenzt.",
+sa1t:"Mood-Player",sa1d:"Ein Thread spielt die Einstiegsgeste jeder Stimmung und wiederholt dann ihre Grundbewegung.",
+sa2t:"Unterbrechung",sa2d:"Ein Versionszähler steigt bei jeder neuen Stimmung; Wartezeiten prüfen alle 20 ms und brechen mitten in der Geste ab.",
+sa3t:"Timing",sa3d:"Die Dauer jeder Bewegung folgt aus dem Trapez-Geschwindigkeitsprofil des Servos, die nächste startet pünktlich.",
+sa4t:"Eingänge",sa4d:"robot/mood und robot/target über MQTT. --test für die Tastatur, --demo spielt jede Stimmung.",
+sa5t:"Sicheres Ende",sa5d:"Flügel auf 5°, Hals in die Mitte, Torque aus.",
+sn1t:"Bereich",sn1d:"±45° aus der Mitte.",
+sn2t:"Folgen",sn2d:"Ziel x ∈ [−1, 1] → Peilung x · 34,5° (halbes OAK-D-Sichtfeld). 15 % davon pro Takt bei 20 Hz, max. 2°, Totzone |x| < 0,08.",
+sn3t:"Fokussiert",sn3d:"Hals bleibt beim Folgen innerhalb ±20°.",
+sn4t:"Leerlauf",sn4d:"Zufälliges Umschauen innerhalb ±30°, alle 2,5–4,5 s, langsam und weich.",
+sw1t:"Wütend",sw1d:"Zwei Zuckungen, ein großer Schlag mit geringer Beschleunigung, sodass das Tempo sichtbar steigt, ein Zittern oben, dann mit voller Beschleunigung nach unten.",
+sw2t:"Fröhlich",sw2d:"Drei volle Schläge 5–26° mit 2.900 Schritten/s, dann still.",
+sw3t:"Fokussiert",sw3d:"Sechs kleine, langsame Schläge bis 12°, dann Ruhe.",
 ltm:"Team",
-lt4:"Mein Teil: Servos. Verkabelung, IDs, die Servo-Spezifikation und das erste Servos.py mit allen Stimmungsgesten.",
+lt4:"Mein Teil: Servos.py, die gesamte Servo- und Halsbewegung. Dazu Verkabelung, Servo-IDs und die Servo-Spezifikation.",
 lwk:"Wie ich gearbeitet habe",
-lwt:"Mit Claude Code. Ich habe die Servos am Tisch aufgebaut und getestet und jede Geste beschrieben; Claude schrieb den Code.",
+lwt:"Ich habe Servos.py programmiert und jede Geste am Tisch mit den echten Servos abgestimmt, mit Claude Code als Programmierassistent.",
 lrr:"Der echte Roboter",lrv1:"Ihre TFT-Augen",lrv2:"Demo, dahinter Lucy’s View",lrv3:"Auf dem Demotisch",
 lra1:"Das Team mit Lucy bei der Abschlussdemo",lra2:"Lucy, gedruckt",lra3:"Lucy bei der Abschlussdemo",lra4:"Beim Bauen im KIT nova",lra5:"Pi 5 und Verkabelung im Sockel",lra6:"Das Team im KIT nova"
 };
